@@ -55,6 +55,49 @@ KEEP = {
     "0001718227": "Construction Partners",
 }
 
+# --- Trade label for each company (decision 8) ---
+# Assigned by hand from each company's main line of work; SIC codes are too coarse
+# to separate electrical from mechanical or civil work.
+#   8   Trade label assigned by hand (electrical, mechanical, civil_heavy, telecom_utility, specialty)
+TRADE = {
+    # Electrical
+    "0001050915": "electrical",       # Quanta Services
+    "0000700923": "electrical",       # MYR Group
+    "0001048268": "electrical",       # IES Holdings
+    "0001317577": "electrical",       # Pike Corp
+    "0000042316": "electrical",       # Goldfield
+    "0001634424": "electrical",       # PowerComm Holdings
+    # Mechanical / MEP
+    "0000105634": "mechanical",       # EMCOR Group (electrical + mechanical hybrid)
+    "0001035983": "mechanical",       # Comfort Systems USA
+    "0001606163": "mechanical",       # Limbach Holdings
+    "0002052568": "mechanical",       # Legence
+    # Civil / heavy and general
+    "0000861459": "civil_heavy",      # Granite Construction
+    "0000874238": "civil_heavy",      # Sterling Infrastructure
+    "0001883814": "civil_heavy",      # Southland Holdings
+    "0001887944": "civil_heavy",      # Shimmick
+    "0001718227": "civil_heavy",      # Construction Partners
+    "0001372020": "civil_heavy",      # Great Lakes Dredge & Dock
+    "0001402829": "civil_heavy",      # Orion Group Holdings
+    "0001027884": "civil_heavy",      # Chicago Bridge & Iron
+    "0000100591": "civil_heavy",      # Argan
+    "0002079999": "civil_heavy",      # Cardinal Infrastructure Group
+    "0000888504": "civil_heavy",      # Layne Christensen
+    "0000353020": "civil_heavy",      # Aegion
+    # Telecom and utility
+    "0000067215": "telecom_utility",  # Dycom Industries
+    "0000015615": "telecom_utility",  # MasTec
+    "0001361538": "telecom_utility",  # Primoris Services
+    "0001839412": "telecom_utility",  # QualTek Services
+    "0001357971": "telecom_utility",  # Energy Services of America
+    # Specialty and other
+    "0001703956": "specialty",        # Concrete Pumping Holdings
+    "0000866273": "specialty",        # Matrix Service
+    "0000054441": "specialty",        # Furmanite
+    "0000844789": "specialty",        # US Home Systems
+}
+
 # --- Line items and their tag variations (decision 4) ---
 # Tags are listed in priority order: if a filing reports more than one, the first wins.
 # Duration items cover a period (income and cash flow statements).
@@ -158,9 +201,10 @@ sic = pd.read_sql("SELECT cik, sic FROM companies", engine)
 wide = wide.merge(sic, on="cik", how="left")
 wide["company"] = wide["cik"].map(KEEP)
 wide = wide.rename(columns={"end": "period_end"})
+wide["trade"] = wide["cik"].map(TRADE)
 
 # --- Final column order ---
-id_cols = ["cik", "company", "sic", "fiscal_year", "period_end"]
+id_cols = ["cik", "company", "sic", "trade", "fiscal_year", "period_end"]
 flag_cols = ["liabilities_derived", "gross_profit_derived", "cost_derived"]
 silver = wide[id_cols + list(ITEMS) + flag_cols].sort_values(["cik", "fiscal_year"])
 

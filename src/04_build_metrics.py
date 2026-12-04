@@ -33,7 +33,7 @@ dividends = s["dividends_paid"].fillna(0)
 
 # --- Start the gold table with identifiers and key dollar amounts ---
 # Dollar amounts kept for size comparisons; sureties look at working capital and equity directly
-g = s[["cik", "company", "sic", "fiscal_year", "period_end", "revenue", "total_assets", "equity"]].copy()
+g = s[["cik", "company", "sic", "trade", "fiscal_year", "period_end", "revenue", "total_assets", "equity"]].copy()
 g["working_capital"] = s["current_assets"] - s["current_liabilities"]
 g["ebitda"] = s["operating_income"] + s["depreciation_amortization"]
 
